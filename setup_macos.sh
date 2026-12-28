@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
+# macOS setup: shared config, Kakoune config, zsh and system preferences.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/setup_common.sh"
 
-source setup_common.sh
+setup_shared
+link_file kakrc ~/.config/kak/kakrc
+link_file .zshrc ~/.zshrc
 
-sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+# KEEP_ZSHRC stops the installer from replacing the .zshrc linked above.
+if [[ ! -d ~/.oh-my-zsh ]]; then
+  installer="$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+  RUNZSH=no KEEP_ZSHRC=yes sh -c "$installer"
+fi
 
-echo "set completion-ignore-case On" >> ~/.inputrc
-echo "set editing-mode vi" >> ~/.editrc
-echo "bind "^R" em-inc-search-prev" >> ~/.editrc
-echo "set completion-ignore-case On" >> ~/.editrc
-defaults write NSGlobalDomain KeyRepeat -int 1
+# vi keys and Ctrl-R search in libedit programs
+ensure_line 'bind -v' ~/.editrc
+ensure_line 'bind ^R em-inc-search-prev' ~/.editrc
 
 brew install editorconfig
 
-defaults write com.apple.Finder AppleShowAllFiles true
+defaults write NSGlobalDomain KeyRepeat -int 1
+defaults write com.apple.finder AppleShowAllFiles -bool true
